@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Заняття</title>
-<meta name="description" content="Заняття з математики — вхід за кодом."
-<meta name="robots" content="noindex">>
+<meta name="description" content="Заняття з математики — вхід за кодом.">
+<meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;600;800&family=JetBrains+Mono:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Serif:ital@1&family=Cormorant+Garamond:ital,wght@1,500&display=swap">
 <style>
 /* Палітра та сама, що в презентаціях: один тон --h, решта виводиться формулою. */
@@ -417,6 +417,9 @@ html:root:not(#mm) footer{border-top:1px solid var(--mm-line)}
 html:root:not(#mm) .note.bad{color:var(--marker)}
 html:root:not(#mm) .note.ok{color:var(--check)}
 
+/* матеріали, тест і домашнє під карткою заняття */
+.works{margin:-2px 0 18px}
+.works .chip{display:inline-block;margin:0 8px 8px 0;text-decoration:none}
 </style>
 <script id="compat-fgap">/* флекс-gap з Safari 14.1: де його нема, стилі дають дітям відступи (tools/сумісність.py) */(function(){try{var d=document.createElement("div"),r=document.documentElement;d.style.cssText="display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden";d.appendChild(document.createElement("div"));d.appendChild(document.createElement("div"));r.appendChild(d);var ok=d.scrollHeight===1;r.removeChild(d);if(!ok)r.className+=" no-fgap";}catch(e){}})();</script>
 </head>
@@ -486,7 +489,8 @@ html:root:not(#mm) .note.ok{color:var(--check)}
  "сіль": "Ogklap7Bh5pu5DVaphX6eg==",
  "ітерацій": 200000,
  "записи": [
-  "7MX83KJyyYiMmUAr+dBkugWfuji5EgxL6L1BSIM33pffzclPWg1hBWhJjSuXMS4Kivgg+Hy+JVPuz4wPpbcMAIRopLmtj8yZn9eYRIatFYgcE+kJJjZVwzlltCG0slz0HhiBH8/SNb8H4w=="
+  "5CoVFk7+CSCYDtslo0MHeVBRAKLO2TtwDXwI3kAIKeJKNbzS62Vi7celpL6mUDRvQ+ZpwLZGpyKla3Ow8zyHyrC71hdW5nobxOPGC1FfFfMRJfLhajgiq/O7rKRXWbMjN3LmdoZP/m4pk01NxlomxjeJ8cqvM2C6MF+7hbJ81+wP2uLSDabAbC4WtwftsJm+l+G7y65jdS7fwzZ1ccraoguk6K4aqVWS4Ou8NRoY1E80HmKJn0SSGVqxULKdgfN+V/PDr8h6u12OYI1KBvWGq9WTdpGkv0n+SGoEA6Ixvl4UFpVUO5PPMtpYvFBAD72Ubd05Hxs2eSnkUB7jv2vIfpQ9d/h3g0+i2LAUpFxweDWcxCMQIcZ/lzeokmCRynExDvSvxqH6zdEWlaYhfmYGIbxKtXmv1KS9gz4GrmlhAan9izvPDsKGFtUPIPOF23uIdSW9Ug84t52WbiQN+j8kzKls1FghVJjPV7jS9nkgZNLM2oO25YsI95RWOMBPl4EBc+K8qTBDJHeVA+vaB3RGt2Gy1kU6fPIxs47PmClsYN2ixUJXxFE5IlHYa2xqnUXwqRU6nQjMLNyY8TQRpiKMVHWgybXHQQfhtixY+myz5IIswmH/yQRdKqiPS49AthMnxlqZZg644r2z2Y79qL945GHeGTcGPxfn+ft57ONm+tbdRWPr6bXXoxnYDeMMqY+3S8CJztopXl7TJPvoVXNW/t7DPplqMnmLjRnjJ9WATUZhySszfPcIQZBavt4/6o41krUkRPdsrwLsx+IUhL4JlNydYnHhE1xJtv5hOfdXSj0fKm4EoLdgEUD8KJo=",
+  "5dmmpLCtGk3kTba0PEqinLpKuPa/x2Ox/VrLxUKODE0Sf7QfGFfzS0oQee73yTm6QNrTP1nVZJGgadBHKCrnGjiY80N5MHXg50dGYNnqo/TeSvcHnJEc0uYlHIF6+XiyeJpOy5Zc7S/+oLBW7iwYiD1EkP00/ZmSHBSWMyivKQHghJ1dsGigNRpVBJDyxcrzVuA99M+cPRZBTj7cBqBZA4LRn6tax81fhwzBUN0oE8PPgZrc0xJYGeZupfHTTQwgaxFTJdoO/8ZDVNVPypD57j6YcQ4ssimM3ee1tVlB5U5K8iOygLeb4+twOzsaLlz8yXVhwfzElLI3dh1tLAcHXZ7qfSfOR8+LhWby1pVoNqH0lqG9CBQ0/8Cb9YBrN0yaAf7P/7SAn9/XPWRkZbF7301cr/PRj0MHacs9NN2vdPIiikeZA7mYkvMeALqC76siS6r/0jy1VZ0nJNw3Wkf8rZ4gb4Vly40kNHtC2g6X6Arr+efK2X1ut+SaYnFQK4pjYw9NMcQU+b24La1ZIkSFmqJYkpj1pqCMvHmADesTRY5BJbGcudLTc7iRYUm481sE2sCGOFoHyRAjEC3LbqbVvea4l7D+YstuEBSOcP3rVRONElV7gqOy2UWb2Zz2kARmjvoLfQAmoxLO8AGDyZuVwoz2/0Uf0BqYelMBV8/0aaer2my+S5U70sXSlZtaxTS4ng0I0cjT+E0vTzlee11naHFyWqk6o5M76pn+5/awHzLdv5c0uhKuayFQ2BeGNRH0slwFo8VDKbAwhlbnelo/TMSgLjEfTfn4qE7MscxtELXZ/e8NeDhVonY3RvJUjXidHVd6FYFRQuakROlDxm2xEeAVzO1UIXc6RS/tSjzJSQmCyUhnke36RVXvWYJBPrE8"
  ]
 }
 </script>
@@ -587,7 +591,7 @@ html:root:not(#mm) .note.ok{color:var(--check)}
         учні.forEach(function(у){ store('ключ:' + у.тека, у.ключ); });
         стан.код = код; стан.від = від;
         var назад = зАдреси('назад');
-        if (назад && /^[0-9a-f]+\/\d+\.html$/.test(назад)){ location.replace('заняття/' + назад); return; }
+        if (назад && /^[0-9a-f]+\/\d+(-[а-яіїєґ]+)?\.html$/.test(назад)){ location.replace('заняття/' + назад); return; }
         відкрити();
       }, function(){
         store('код', '');
@@ -642,6 +646,13 @@ html:root:not(#mm) .note.ok{color:var(--check)}
         '<span class="grow"><b>' + esc(l.title || '') + '</b></span>' +
         (seen[l.href] ? '<span class="tag">Переглянуто</span>' : '');
       list.appendChild(a);
+      if (l.роботи && l.роботи.length){
+        var р = D.createElement('p'); р.className = 'works';
+        l.роботи.forEach(function(w){
+          var x = D.createElement('a'); x.href = w.href; x.className = 'chip'; x.textContent = w.t; р.appendChild(x);
+        });
+        list.appendChild(р);
+      }
     });
     empty.textContent = усі.length ? 'За таким запитом нічого немає. Спробуй інше слово.'
                                    : 'Тут поки порожньо. Заняття зʼявляться після першої зустрічі.';

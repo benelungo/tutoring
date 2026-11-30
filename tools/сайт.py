@@ -1,14 +1,15 @@
 """САЙТ РЕПЕТИТОРСТВА — коди учнів, публікація занять, збирання сайту
 
     .venv/bin/python tools/сайт.py коди                     # коди всіх учнів і вчителя
-    .venv/bin/python tools/сайт.py додати "Прізвище Імʼя" 3  # заняття 3 проведено → на сайт
+    .venv/bin/python tools/сайт.py додати "Прізвище Імʼя" 3  # заняття 3 → на сайт
     .venv/bin/python tools/сайт.py прибрати "Прізвище Імʼя" 3
     .venv/bin/python tools/сайт.py зібрати                   # перебудувати index.html і заняття/
 
 ЯК ВЛАШТОВАНО
 
 Учні — це теки `Учні/<Прізвище Імʼя>/` (локально, в ігнорі). Заняття —
-`Учні/<Прізвище Імʼя>/Заняття N/Заняття N — презентація.html`.
+`Учні/<Прізвище Імʼя>/Заняття N/Заняття N — презентація.html`. Поруч можуть
+лежати «— матеріали.html», «— тест.html», «— домашнє.html»: публікуються разом.
 
 Коди — як у школі: 8 знаків з алфавіту без схожих знаків, HMAC-SHA256 від
 «учень|Прізвище Імʼя» із секретом. Знака класу немає: класів тут немає,
@@ -31,7 +32,7 @@
 IV не випадковий, а HMAC(ключ, текст): той самий текст дає той самий
 шифротекст, тож збирання без змін нічого не міняє в git.
 
-Публікуються лише ПРОВЕДЕНІ заняття: ті, що внесені командою `додати`
+Публікуються лише заняття, внесені командою `додати` (найближче)
 (перелік — `_Локальне/опубліковано.json`).
 """
 import base64
@@ -141,6 +142,11 @@ def файл_заняття(імʼя, н):
     return УЧНІ / імʼя / f"Заняття {н}" / f"Заняття {н} — презентація.html"
 
 
+# Супутні сторінки заняття: суфікс на сайті → (назва файлу, підпис на кнопці).
+СУПУТНІ = [("-матеріали", "матеріали", "Матеріали"), ("-тест", "тест", "Тест"),
+           ("-дз", "домашнє", "Домашнє завдання")]
+
+
 def назва_заняття(html):
     м = re.search(r"<title>(.*?)</title>", html, re.S)
     назва = re.sub(r"\s+", " ", м.group(1)).strip() if м else ""
@@ -153,14 +159,14 @@ def назва_заняття(html):
 <meta name="robots" content="noindex">
 <title>Заняття</title>
 <style>html,body{margin:0;height:100%;background:#0e0b14;color:#cfc6dc;font:16px/1.5 system-ui,sans-serif}
-p{position:absolute;top:50%;left:0;right:0;text-align:center;margin:-12px 0 0}</style>
+#m{position:absolute;top:50%;left:0;right:0;text-align:center;margin:-12px 0 0}</style>
 </head><body><p id="m">Відкриваю заняття…</p>
 <script>
 /* Заняття зашифроване ключем учня. Ключ кладе в браузер головна сторінка,
    коли учень вводить код. Немає ключа — назад на вхід. (tools/сайт.py) */
 (function(){
   var ТЕКА = '__ТЕКА__', ДАНІ = '__ДАНІ__';
-  function назад(){ location.replace('../../index.html?назад=' + encodeURIComponent(location.pathname.split('/').slice(-2).join('/'))); }
+  function назад(){ location.replace('../../index.html?назад=' + encodeURIComponent(decodeURIComponent(location.pathname).split('/').slice(-2).join('/'))); }
   function байти(s){ var x = atob(s), u = new Uint8Array(x.length); for (var i = 0; i < x.length; i++) u[i] = x.charCodeAt(i); return u; }
   var к = null; try { к = localStorage.getItem('ключ:' + ТЕКА); } catch(e){}
   var c = window.crypto && window.crypto.subtle;
@@ -171,7 +177,10 @@ p{position:absolute;top:50%;left:0;right:0;text-align:center;margin:-12px 0 0}</
    .then(function(ключ){ return c.decrypt({ name:'AES-GCM', iv:д.subarray(0,12) }, ключ, д.subarray(12)); })
    .then(function(сире){
       var html = new TextDecoder('utf-8').decode(сире);
-      document.open(); document.write(html); document.close();
+      /* Поки сторінка ще вантажиться, document.open() нічого не стирає, і заняття
+         дописалось би до завантажувача — тож лише після load. */
+      function писати(){ setTimeout(function(){ document.open(); document.write(html); document.close(); }, 0); }
+      if (document.readyState === 'complete') писати(); else window.addEventListener('load', писати);
    }, назад);
 })();
 </script>
@@ -230,16 +239,25 @@ def зібрати():
                 print(f"⚠ {імʼя}: заняття {н} у переліку, але файлу немає — пропускаю")
                 continue
             html = ф.read_text(encoding="utf-8")
-            шлях = ЗАНЯТТЯ / з["тека"] / f"{н}.html"
-            шлях.parent.mkdir(parents=True, exist_ok=True)
-            вміст = (ЗАВАНТАЖУВАЧ.replace("__ТЕКА__", з["тека"])
-                     .replace("__ДАНІ__", зашифрувати(ключ, html.encode("utf-8"))))
-            if not шлях.is_file() or шлях.read_text(encoding="utf-8") != вміст:
-                шлях.write_text(вміст, encoding="utf-8")
-            потрібні.add(шлях)
+            def записати(суфікс, текст):
+                шлях = ЗАНЯТТЯ / з["тека"] / f"{н}{суфікс}.html"
+                шлях.parent.mkdir(parents=True, exist_ok=True)
+                вміст = (ЗАВАНТАЖУВАЧ.replace("__ТЕКА__", з["тека"])
+                         .replace("__ДАНІ__", зашифрувати(ключ, текст.encode("utf-8"))))
+                if not шлях.is_file() or шлях.read_text(encoding="utf-8") != вміст:
+                    шлях.write_text(вміст, encoding="utf-8")
+                потрібні.add(шлях)
+                return f"заняття/{з['тека']}/{н}{суфікс}.html"
+            записати("", html)
+            роботи = []
+            for суфікс, файл, підпис in СУПУТНІ:
+                сф = ф.with_name(f"Заняття {н} — {файл}.html")
+                if сф.is_file():
+                    роботи.append({"t": підпис, "href": записати(суфікс, сф.read_text(encoding="utf-8"))})
             заняття.append({"n": н, "title": назва_заняття(html),
                             "slides": html.count("data-t="),
-                            "href": f"заняття/{з['тека']}/{н}.html"})
+                            "href": f"заняття/{з['тека']}/{н}.html",
+                            "роботи": роботи})
         учень = {"учень": імʼя, "тека": з["тека"], "ключ": з["ключ"], "заняття": заняття}
         усі.append(учень)
         текст = json.dumps({"роль": "учень", **учень}, ensure_ascii=False).encode("utf-8")
